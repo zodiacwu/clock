@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<title>时钟</title>
+<title>天气时钟看板</title>
 <style>
 /* ======== 可调：颜色 ======== */
 html,body{background:#000000;}
@@ -58,6 +58,7 @@ html,body{background:#000000;}
 </style>
 </head>
 <body>
+
 <div class="row" id="cal">
   <div id="calL">
     <span id="calDay">6</span><span id="calWk">星期日</span><span id="calYm">2026年12月</span>
@@ -67,7 +68,9 @@ html,body{background:#000000;}
     <div id="calLy">丙午(马)年十月</div>
   </div>
 </div>
+
 <div class="row" id="time">09<span class="dot"><i class="u"></i><i class="d"></i></span>54</div>
+
 <div class="row" id="wx">
   <div id="wL">
     <span id="wIcon">☀</span><span id="wName">晴朗</span>
@@ -81,8 +84,10 @@ html,body{background:#000000;}
     <span id="wR2">--</span>
   </div>
 </div>
+
 <script>
 (function(){
+  /* ============ 农历数据表 1900-2100 ============ */
   var LUNAR_INFO=[
     0x04bd8,0x04ae0,0x0a570,0x054d5,0x0d260,0x0d950,0x16554,0x056a0,0x09ad0,0x055d2,
     0x04ae0,0x0a5b6,0x0a4d0,0x0d250,0x1d255,0x0b540,0x0d6a0,0x0ada2,0x095b0,0x14977,
@@ -95,14 +100,14 @@ html,body{background:#000000;}
     0x095b0,0x049b0,0x0a974,0x0a4b0,0x0b27a,0x06a50,0x06d40,0x0af46,0x0ab60,0x09570,
     0x04af5,0x04970,0x064b0,0x074a3,0x0ea50,0x06b58,0x055c0,0x0ab60,0x096d5,0x092e0,
     0x0c960,0x0d954,0x0d4a0,0x0da50,0x07552,0x056a0,0x0abb7,0x025d0,0x092d0,0x0cab5,
-    0x0a950,0x0b4a0,0x0baa4,0x0ad50,0x0b557?0x0a5b0:0x0ba0,0x0a5b0,0x15176,0x052b0,0x0a930,
-    0x07954,0x06aa0,0x0ad50,0x05b52,0x0b60?0x0a5b0:0x04b60,0x0a6e6,0x0a4e0,0x0d260,0x0ea65,0x0d530,
+    0x0a950,0x0b4a0,0x0baa4,0x0ad50,0x055d9,0x04ba0,0x0a5b0,0x15176,0x052b0,0x0a930,
+    0x07954,0x06aa0,0x0ad50,0x05b52,0x04b60,0x0a6e6,0x0a4e0,0x0d260,0x0ea65,0x0d530,
     0x05aa0,0x076a3,0x096d0,0x04afb,0x04ad0,0x0a4d0,0x1d0b6,0x0d250,0x0d520,0x0dd45,
     0x0b5a0,0x056d0,0x055b2,0x049b0,0x0a577,0x0a4b0,0x0aa50,0x1b255,0x06d20,0x0ada0,
     0x14b63,0x09370,0x049f8,0x04970,0x064b0,0x168a6,0x0ea50,0x06b20,0x1a6c4,0x0aae0,
     0x0a2e0,0x0d2e3,0x0c960,0x0d557,0x0d4a0,0x0da50,0x05d55,0x056a0,0x0a6d0,0x055d4,
     0x052d0,0x0a9b8,0x0a950,0x0b4a0,0x0b6a6,0x0ad50,0x055a0,0x0aba4,0x0a5b0,0x052b0,
-    0x0b273,0x06930,0x07337,0x06aa0,0x0ad50,0x0b273?0x0a5b0:0x14b55,0x04b60,0x0a570,0x054e4,0x0d160,
+    0x0b273,0x06930,0x07337,0x06aa0,0x0ad50,0x14b55,0x04b60,0x0a570,0x054e4,0x0d160,
     0x0e968,0x0d520,0x0daa0,0x16aa6,0x056d0,0x04ae0,0x0a9d4,0x0a2d0,0x0d150,0x0f252,
     0x0d520
   ];
@@ -111,14 +116,21 @@ html,body{background:#000000;}
   var ANIMALS=['鼠','牛','虎','兔','龙','蛇','马','羊','猴','鸡','狗','猪'];
   var MONS=['正','二','三','四','五','六','七','八','九','十','冬','腊'];
   var D1=['初','十','廿','卅'], D2=['日','一','二','三','四','五','六','七','八','九','十'];
+
   function lYearDays(y){
     var i,sum=348;
     for(i=0x8000;i>0x8;i>>=1){ sum+=(LUNAR_INFO[y-1900]&i)?1:0; }
     return sum+leapDays(y);
   }
-  function leapDays(y){ if(leapMonth(y)){ return (LUNAR_INFO[y-1900]&0x10000)?30:29; } return 0; }
+  function leapDays(y){
+    if(leapMonth(y)){ return (LUNAR_INFO[y-1900]&0x10000)?30:29; }
+    return 0;
+  }
   function leapMonth(y){ return LUNAR_INFO[y-1900]&0xf; }
-  function monthDays(y,m){ if(m>12||m<1){ return -1; } return (LUNAR_INFO[y-1900]&(0x10000>>m))?30:29; }
+  function monthDays(y,m){
+    if(m>12||m<1){ return -1; }
+    return (LUNAR_INFO[y-1900]&(0x10000>>m))?30:29;
+  }
   function toLunar(date){
     var i,leap,temp=0;
     var base=new Date(1900,0,31);
@@ -126,6 +138,7 @@ html,body{background:#000000;}
     for(i=1900;i<2101&&offset>0;i++){
       temp=lYearDays(i);
       if(offset<temp){ break; }
+      offset-=temp;
     }
     if(offset<0){ offset+=temp; i--; }
     var lY=i;
@@ -136,6 +149,7 @@ html,body{background:#000000;}
       else{ temp=monthDays(lY,i); }
       if(isLeap===true&&i===(leap+1)){ isLeap=false; }
       if(offset<temp){ break; }
+      offset-=temp;
     }
     return {y:lY,m:i,d:offset+1};
   }
@@ -146,29 +160,32 @@ html,body{background:#000000;}
     return D1[Math.floor(d/10)]+D2[d%10];
   }
   function yearStr(y){ return GAN[(y-4)%10]+ZHI[(y-4)%12]+'('+ANIMALS[(y-4)%12]+')年'; }
+  /* ========================================== */
+
   var WEEK=['星期日','星期一','星期二','星期三','星期四','星期五','星期六'];
   var CITY='松江区', LAT=31.0322, LON=121.2238;
+
   function pad(n){ return n<10 ? '0'+n : ''+n; }
+  function $(id){ return document.getElementById(id); }
+
   function tick(){
     var d=new Date(), l;
-    document.getElementById('calDay').innerHTML=d.getDate();
-    document.getElementById('calWk').innerHTML=WEEK[d.getDay()];
-    indexYm(d);
-    document.getElementById('time').innerHTML=
+    $('time').innerHTML=
       pad(d.getHours())+'<span class="dot"><i class="u"></i><i class="d"></i></span>'+pad(d.getMinutes());
+    $('calDay').innerHTML=d.getDate();
+    $('calWk').innerHTML=WEEK[d.getDay()];
+    $('calYm').innerHTML=d.getFullYear()+'年'+(d.getMonth()+1)+'月';
     try{
       l=toLunar(d);
-      document.getElementById('calLd').innerHTML=dayStr(l.d);
-      document.getElementById('calLy').innerHTML=yearStr(l.y)+MONS[l.m-1]+'月';
+      $('calLd').innerHTML=dayStr(l.d);
+      $('calLy').innerHTML=yearStr(l.y)+MONS[l.m-1]+'月';
     }catch(e){
-      document.getElementById('calLd').innerHTML='--';
-      document.getElementById('calLy').innerHTML='农历加载中';
+      $('calLd').innerHTML='--';
+      $('calLy').innerHTML='农历加载中';
     }
   }
-  function indexYm(d){
-    document.getElementById('calYm').innerHTML=d.getFullYear()+'年'+(d.getMonth()+1)+'月';
-  }
   setInterval(tick,1000); tick();
+
   function wmo(c){
     if(c===0){ return ['晴朗','☀']; }
     if(c===1){ return ['大部晴朗','🌤']; }
@@ -177,33 +194,85 @@ html,body{background:#000000;}
     if(c===45||c===48){ return ['雾','🌫']; }
     if(c>=51&&c<=57){ return ['毛毛雨','🌦']; }
     if(c===61||c===80){ return ['小雨','🌧']; }
-    if(c===63||c===81){ return ['中雨','^']; }
+    if(c===63||c===81){ return ['中雨','🌧']; }
     if(c===65||c===82){ return ['大雨','🌧']; }
     if(c===66||c===67){ return ['冻雨','🌧']; }
     if(c>=71&&c<=77){ return ['雪','❄']; }
     if(c===85||c===86){ return ['阵雪','❄']; }
-    inStormFix();
+    if(c===95||c===96||c===99){ return ['雷阵雨','⛈']; }
     return ['未知','—'];
   }
-  function inStormFix(){ if(c===95||c===96||c===99){ return ['雷阵雨','⛈']; } }
   function uvTxt(v){
-    if(v<=2){ return '低'; }
-    if(v<=5){ return '中'; }
-    if(v<=7){ '高'; }
-    if(v<=10){ return '极高'; }
-    return '很强';
-  }
-  function aqiTxt(v){
     if(v<=2){ return '低'; }
     if(v<=5){ return '中'; }
     if(v<=7){ return '高'; }
     if(v<=10){ return '极高'; }
     return '很强';
   }
- 若干
-  function fetchWeather(){
-    var url='https://tianqi.com';
+  function aqiTxt(v){
+    if(v<=50){ return '优'; }
+    if(v<=100){ return '轻度'; }
+    if(v<=150){ return '中度'; }
+    if(v<=200){ return '重度'; }
+    return '严重';
   }
+
+  function fetchWeather(){
+    var url='https://api.open-meteo.com/v1/forecast?latitude='+LAT+
+      '&longitude='+LON+
+      '&current=temperature_2m,relative_humidity_2m,apparent_temperature,weather_code,wind_speed_10m'+
+      '&hourly=precipitation_probability,uv_index'+
+      '&daily=temperature_2m_max,temperature_2m_min'+
+      '&timezone=Asia%2FShanghai&forecast_days=1';
+    var x=new XMLHttpRequest();
+    x.open('GET',url,true);
+    x.onreadystatechange=function(){
+      if(x.readyState!==4){ return; }
+      if(x.status!==200){
+        $('wName').innerHTML='<span class="err">天气获取失败 '+x.status+'</span>';
+        return;
+      }
+      try{
+        var j=JSON.parse(x.responseText);
+        var cur=j.current, d=j.daily, h=j.hourly||{};
+        var w=wmo(cur.weather_code);
+        var now=new Date().getHours(), k, idx=0;
+        if(h.time){
+          for(k=0;k<h.time.length;k++){
+            if(parseInt(h.time[k].substring(11,13),10)===now){ idx=k; break; }
+          }
+        }
+        var pop=0, uv=0, aqi=45;
+        if(h.precipitation_probability&&h.precipitation_probability[idx]!==null){
+          pop=h.precipitation_probability[idx];
+        }
+        if(h.uv_index&&h.uv_index[idx]!==null&&h.uv_index[idx]!==undefined){
+          uv=h.uv_index[idx];
+        }else if(d.uv_index_max&&d.uv_index_max[0]!==null){
+          uv=d.uv_index_max[0];
+        }
+        $('wIcon').innerHTML=w[1];
+        $('wTemp').innerHTML=Math.round(cur.temperature_2m);
+        $('wName').innerHTML=w[0];
+        $('wSub').innerHTML=CITY+' · 降水 '+pop+'%';
+        $('wHiLo').innerHTML=
+          '<span><span class="u">℃</span> '+Math.round(d.temperature_2m_max[0])+'°</span>'+
+          '<span>'+Math.round(d.temperature_2m_min[0])+'°</span>';
+        $('wR1').innerHTML=
+          cur.relative_humidity_2m+'% <span style="color:#4a90d9">💧</span> '+
+          Math.round(cur.wind_speed_10m)+' <span class="badge">'+aqiTxt(aqi)+'</span> '+
+          '<span style="color:#5aa469">🍃</span>';
+        $('wR2').innerHTML=
+          Math.round(cur.apparent_temperature)+'<span class="u">°C</span> 🧍　'+
+          Math.round(uv)+' <span class="badge">'+uvTxt(uv)+'</span> ☀';
+      }catch(e){
+        $('wName').innerHTML='<span class="err">解析失败</span>';
+      }
+    };
+    x.send();
+  }
+  fetchWeather();
+  setInterval(fetchWeather,30 * 60 * 1000);
 })();
 </script>
 </body>
