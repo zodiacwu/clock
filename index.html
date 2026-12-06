@@ -8,52 +8,60 @@
 <title>天气时钟看板</title>
 <style>
 /* ======== 可调：颜色 ======== */
-html,body{background:#000000;}
-#time   {color:#6f9fe0;}
-#calDay {color:#ffffff;}
-#calWk  {color:#ffffff;}
-#calYm  {color:#9aa0a6;}
-#calLd  {color:#e8eaed;}
-#calLy  {color:#9aa0a6;}
-#wName  {color:#ffffff;}
-#wSub   {color:#9aa0a6;}
-#wTemp  {color:#ffffff;}
-#wHi    {color:#e88b8b;}
-#wLo    {color:#8ab4ff;}
+html,body            {background:#000000;}
+#time                {color:#6f9fe0;}
+#calDay,#calWk       {color:#ffffff;}
+#calYm,#calLy        {color:#9aa0a6;}
+#calLd               {color:#e8eaed;}
+#wName               {color:#ffffff;}
+#wSub                {color:#9aa0a6;}
+#wTemp,#wR1,#wR2     {color:#ffffff;}
+#wDeg                {color:#9aa0a6;}
+#wHi                 {color:#e88b8b;}
+#wLo                 {color:#8ab4ff;}
 /* ========================= */
   html,body{margin:0;padding:0;width:100%;height:100%;overflow:hidden;
     font-family:-apple-system,"Helvetica Neue","PingFang SC",Arial,sans-serif;
     -webkit-user-select:none;user-select:none}
   body{position:relative}
   .row{position:absolute;left:0;width:100%}
+
+  /* ---- 顶部：日期 + 农历 ---- */
   #cal{top:3%}
   #calL{position:absolute;left:4vw;top:0;text-align:left}
   #calR{position:absolute;right:4vw;top:0;text-align:right}
   #calDay{font-size:6.5vw;font-weight:300;line-height:1}
-  #calWk{font-size:3vw;margin-left:1vw}
-  #calYm{font-size:2.6vw;margin-left:1vw;display:block;margin-top:.4em}
-  #calLd{font-size:3vw;line-height:1.2}
-  #calLy{font-size:2.4vw;line-height:1.2;margin-top:.35em}
+  #calWk {font-size:3vw;margin-left:1vw}
+  #calYm {font-size:2.6vw;margin-left:1vw;display:block;margin-top:.4em}
+  #calLd {font-size:3vw;line-height:1.2}
+  #calLy {font-size:2.4vw;line-height:1.2;margin-top:.35em}
+
+  /* ---- 中间：巨大时间 ---- */
   #time{top:19%;text-align:center;font-size:27vw;font-weight:700;line-height:1;letter-spacing:-.01em}
   #time .dot{display:inline-block;position:relative;width:7vw;height:26vw;vertical-align:top;margin:0 1.5vw}
   #time .dot i{position:absolute;left:50%;margin-left:-1.3vw;width:2.6vw;height:2.6vw;
     border-radius:50%;background:#bfe8d8;display:block}
   #time .dot i.u{top:27%}
   #time .dot i.d{bottom:27%}
-  #wx{top:79%}
+
+  /* ---- 底部：天气三栏 ---- */
+  #wx{top:78%}
   #wL{position:absolute;left:4vw;top:0;text-align:left}
-  #wC{position:absolute;left:50%;top:0;margin-left:-11vw;width:22vw;text-align:center}
+  #wIcon{position:absolute;left:0;top:-1.2vw;font-size:5.5vw;line-height:1}
+  #wName{font-size:3.4vw;font-weight:600;margin-left:7vw;vertical-align:middle}
+  #wSub {font-size:2vw;display:block;margin-top:.5em;margin-left:7vw}
+
+  #wC{position:absolute;left:50%;top:0;margin-left:-13vw;width:26vw;text-align:center}
+  #wTemp{font-size:8vw;font-weight:300;line-height:1;vertical-align:baseline}
+  #wDeg {font-size:2.6vw;vertical-align:baseline;margin-left:.2vw}
+  #wHiLo{position:absolute;left:100%;top:.6vw;margin-left:1.2vw;text-align:left}
+  #wHiLo span{display:block;font-size:2.4vw;line-height:1.35;white-space:nowrap}
+
   #wR{position:absolute;right:4vw;top:0;text-align:right}
-  #wIcon{font-size:5vw;vertical-align:middle;margin-right:.8vw}
-  #wName{font-size:3vw;font-weight:600;vertical-align:middle}
-  #wSub{font-size:2vw;display:block;margin-top:.45em;margin-left:5.8vw}
-  #wTemp{font-size:7vw;font-weight:400;vertical-align:middle}
-  #wDeg{font-size:2.4vw;color:#9aa0a6;vertical-align:middle;margin-left:.2vw}
-  #wHiLo{display:inline-block;vertical-align:middle;margin-left:1vw;text-align:left}
-  #wHiLo span{display:block;font-size:2.2vw;line-height:1.3}
-  #wR1,#wR2{display:block;font-size:2.4vw;line-height:1.6}
+  #wR1,#wR2{display:block;font-size:2.6vw;line-height:1.7;white-space:nowrap}
+  .i水滴{color:#4a90d9}.i风{color:#5aa469}.i人{color:#e08a3c}.i日{color:#b08ad9}
+  .badge{font-size:1.6vw;vertical-align:super;margin:0 .1vw}
   .u{font-size:1.6vw;vertical-align:super}
-  .badge{font-size:1.5vw;color:#e0b0ff;vertical-align:super;margin:0 .15vw}
   .err{color:#f66;font-size:2vw}
 </style>
 </head>
@@ -73,11 +81,11 @@ html,body{background:#000000;}
 
 <div class="row" id="wx">
   <div id="wL">
-    <span id="wIcon">☀</span><span id="wName">晴朗</span>
-    <span id="wSub">松江区 · 降水 0%</span>
+    <span id="wIcon">🌧</span><span id="wName">小毛毛雨</span>
+    <span id="wSub">松江区 · 降水 13%</span>
   </div>
   <div id="wC">
-    <span id="wTemp">24</span><span id="wDeg">℃</span><span id="wHiLo"></span>
+    <span id="wTemp">29</span><span id="wDeg">℃</span><span id="wHiLo"></span>
   </div>
   <div id="wR">
     <span id="wR1">--</span>
@@ -95,7 +103,7 @@ html,body{background:#000000;}
     0x06566,0x0d4a0,0x0ea50,0x06e95,0x05ad0,0x02b60,0x186e3,0x092e0,0x1c8d7,0x0c950,
     0x0d4a0,0x1d8a6,0x0b550,0x056a0,0x1a5b4,0x025d0,0x092d0,0x0d2b2,0x0a950,0x0b557,
     0x06ca0,0x0b550,0x15355,0x04da0,0x0a5b0,0x14573,0x052b0,0x0a9a8,0x0e950,0x06aa0,
-    0x0aea6,0x0ab50,0x04b60,0x0aae4,0x0a570,0x05260,0x0f263,0x0d950,0x05b57,0x056a0,
+    0x0aea6,0x0ab50,0x0b60,0x0aae4,0x0a570,0x05260,0x0f263,0x0d950,0x05b57,0x056a0,
     0x096d0,0x04dd5,0x04ad0,0x0a4d0,0x0d4d4,0x0d250,0x0d558,0x0b540,0x0b6a0,0x195a6,
     0x095b0,0x049b0,0x0a974,0x0a4b0,0x0b27a,0x06a50,0x06d40,0x0af46,0x0ab60,0x09570,
     0x04af5,0x04970,0x064b0,0x074a3,0x0ea50,0x06b58,0x055c0,0x0ab60,0x096d5,0x092e0,
@@ -186,13 +194,16 @@ html,body{background:#000000;}
   }
   setInterval(tick,1000); tick();
 
+  /* 天气文案：数值越大越细，对应图1的“小毛毛雨/毛毛雨/大雨” */
   function wmo(c){
     if(c===0){ return ['晴朗','☀']; }
     if(c===1){ return ['大部晴朗','🌤']; }
     if(c===2){ return ['多云','⛅']; }
     if(c===3){ return ['阴','☁']; }
     if(c===45||c===48){ return ['雾','🌫']; }
-    if(c>=51&&c<=57){ return ['毛毛雨','🌦']; }
+    if(c===51){ return ['小毛毛雨','🌧']; }
+    if(c===53){ return ['毛毛雨','🌧']; }
+    if(c===55||c===57){ return ['大毛毛雨','🌧']; }
     if(c===61||c===80){ return ['小雨','🌧']; }
     if(c===63||c===81){ return ['中雨','🌧']; }
     if(c===65||c===82){ return ['大雨','🌧']; }
@@ -252,19 +263,20 @@ html,body{background:#000000;}
           uv=d.uv_index_max[0];
         }
         $('wIcon').innerHTML=w[1];
-        $('wTemp').innerHTML=Math.round(cur.temperature_2m);
         $('wName').innerHTML=w[0];
         $('wSub').innerHTML=CITY+' · 降水 '+pop+'%';
+        $('wTemp').innerHTML=Math.round(cur.temperature_2m);
+        /* 中间温度右上角：最高温(粉) / 最低温(蓝) */
         $('wHiLo').innerHTML=
-          '<span><span class="u">℃</span> '+Math.round(d.temperature_2m_max[0])+'°</span>'+
-          '<span>'+Math.round(d.temperature_2m_min[0])+'°</span>';
+          '<span id="wHi"><span class="u">℃</span> '+Math.round(d.temperature_2m_max[0])+'°</span>'+
+          '<span id="wLo">'+Math.round(d.temperature_2m_min[0])+'°</span>';
+        /* 右侧两行：湿度💧 风速 等级🍃 / 体感°C🧍 UV☀ */
         $('wR1').innerHTML=
-          cur.relative_humidity_2m+'% <span style="color:#4a90d9">💧</span> '+
-          Math.round(cur.wind_speed_10m)+' <span class="badge">'+aqiTxt(aqi)+'</span> '+
-          '<span style="color:#5aa469">🍃</span>';
+          cur.relative_humidity_2m+'%<span class="i水滴">💧</span> '+
+          Math.round(cur.wind_speed_10m)+' <span class="badge">'+aqiTxt(aqi)+'</span><span class="i风">🍃</span>';
         $('wR2').innerHTML=
-          Math.round(cur.apparent_temperature)+'<span class="u">°C</span> 🧍　'+
-          Math.round(uv)+' <span class="badge">'+uvTxt(uv)+'</span> ☀';
+          Math.round(cur.apparent_temperature)+'<span class="u">℃</span><span class="i人">🧍</span>　'+
+          Math.round(uv)+'<span class="i日">☀</span>';
       }catch(e){
         $('wName').innerHTML='<span class="err">解析失败</span>';
       }
