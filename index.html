@@ -8,119 +8,164 @@
 <title>天气时钟看板</title>
 <style>
 /* ======== 可调：颜色 ======== */
-html,body{background:#000000;}
-#time{color:#6f9ce8;}
-#calDay,#calWk{color:#ffffff;}
-#calYm,#calLy{color:#9aa0a6;}
-#calLd{color:#e8eaed;}
-#wName{color:#ffffff;}
-#wSub{color:#9aa0a6;}
-#wTemp{color:#ffffff;}
-#wDeg{color:#9aa0a6;}
-.wx-hi{color:#e88f9a}.wx-lo{color:#7fb3e8}
+html,body        {background:#000000;}
+#time            {color:#6f9ce8;}
+#calDay,#calWk   {color:#ffffff;}
+#calYm,#calLy    {color:#9aa0a6;}
+#calLd           {color:#e8eaed;}
+#wName           {color:#ffffff;}
+#wSub            {color:#9aa0a6;}
+#wTemp           {color:#ffffff;}
+#wDeg            {color:#9aa0a6;}
+.wx-hi           {color:#e88f9a;}
+.wx-lo           {color:#7fb3e8;}
+.num             {color:#ffffff;}
 /* ========================= */
 *{margin:0;padding:0;box-sizing:border-box}
 html,body{width:100%;height:100%;overflow:hidden;
   font-family:-apple-system,"Helvetica Neue","PingFang SC","Microsoft YaHei",sans-serif;color:#fff}
+
+/* 雨丝 */
 #rain{position:fixed;left:0;top:0;right:0;bottom:0;pointer-events:none;z-index:0}
-#rain i{position:absolute;width:1px;height:18px;background:rgba(255,255,255,.25);
+#rain i{position:absolute;width:1px;height:18px;background:rgba(255,255,255,.22);
   -webkit-transform:rotate(12deg);transform:rotate(12deg);
   -webkit-animation:fall linear infinite;animation:fall linear infinite}
 @-webkit-keyframes fall{from{-webkit-transform:translateY(-40px) rotate(12deg)}
   to{-webkit-transform:translateY(110vh) rotate(12deg)}}
 @keyframes fall{from{transform:translateY(-40px) rotate(12deg)}to{transform:translateY(110vh) rotate(12deg)}}
+
 .wrap{position:relative;z-index:1;width:100%;height:100%;
   display:-webkit-box;display:-webkit-flex;display:flex;
   -webkit-box-orient:vertical;-webkit-flex-direction:column;flex-direction:column;
   -webkit-box-pack:justify;-webkit-justify-content:space-between;justify-content:space-between;
-  padding:2.2vh 3vw 2.6vh}
+  padding:2.2vh 3.2vw 2.6vh}
+
+/* ---- 顶部：左右分栏 ---- */
 .top{display:-webkit-box;display:-webkit-flex;display:flex;
   -webkit-box-pack:justify;-webkit-justify-content:space-between;justify-content:space-between;
-  -webkit-box-align:start;-webkit-align-items:flex-start;align-items:flex-start;font-weight:300}
+  -webkit-box-align:flex-start;-webkit-align-items:flex-start;align-items:flex-start}
 .top-l{display:-webkit-box;display:-webkit-flex;display:flex;-webkit-box-align:baseline;-webkit-align-items:baseline;align-items:baseline}
-.top-l .d{font-size:6.5vh;line-height:1}
-.top-l .wk{font-size:2.6vh;letter-spacing:.05em;margin-left:.6vw}
-.top-l .ym{font-size:2.2vh;color:#9aa0a6;margin-left:1.2vw;align-self:flex-end;margin-bottom:.4vh}
-.top-r{text-align:right;line-height:1.35}
-.top-r .ld{font-size:3.4vh;font-weight:400}
-.top-r .ly{font-size:2.2vh;color:#9aa0a6}
+.top-l .d{font-size:6.2vh;font-weight:300;line-height:1}
+.top-l .wk{font-size:2.6vh;letter-spacing:.06em;margin-left:.7vw}
+.top-l .ym{font-size:2.1vh;color:#9aa0a6;margin-left:1.2vw}
+.top-r{text-align:right;line-height:1.3}
+.top-r .ld{font-size:3.2vh;font-weight:400}
+.top-r .ly{font-size:2.1vh;color:#9aa0a6;margin-top:.3vh}
+
+/* ---- 中间：时间 ---- */
 .clock{-webkit-box-flex:1;-webkit-flex:1;flex:1;display:-webkit-box;display:-webkit-flex;display:flex;
   -webkit-box-align:center;-webkit-align-items:center;align-items:center;
   -webkit-box-pack:center;-webkit-justify-content:center;justify-content:center}
-.time{font-size:20vh;font-weight:700;letter-spacing:-.02em;line-height:1;
+.time{font-size:19vh;font-weight:700;letter-spacing:-.02em;line-height:1;
   display:-webkit-box;display:-webkit-flex;display:flex;-webkit-box-align:center;-webkit-align-items:center;align-items:center}
-.time .dot{display:inline-block;position:relative;width:4vh;height:13vh;margin:0 1.2vw;vertical-align:middle}
-.time .dot i{position:absolute;left:50%;margin-left:-1.1vh;width:2.2vh;height:2.2vh;
+.time .dot{display:inline-block;position:relative;width:3.6vh;height:12vh;margin:0 1.1vw;vertical-align:middle}
+.time .dot i{position:absolute;left:50%;margin-left:-1.05vh;width:2.1vh;height:2.1vh;
   border-radius:50%;background:#bfe8cf;display:block}
-.time .dot i.u{top:8%}
-.time .dot i.d{bottom:8%}
-.wx{display:-webkit-box;display:-webkit-flex;display:flex;
-  -webkit-box-align:end;-webkit-align-items:flex-end;align-items:flex-end;min-height:14vh}
-.wx-l{width:33%;display:-webkit-box;display:-webkit-flex;display:flex;-webkit-box-align:center;-webkit-align-items:center;align-items:center}
-.wx-icon{font-size:5.5vh;width:6vh;text-align:center}
-.wx-name{font-size:3.4vh;font-weight:600;line-height:1.1}
-.wx-sub{font-size:1.9vh;color:#9aa0a6;margin-top:.4vh}
-.wx-mid{width:34%;display:-webkit-box;display:-webkit-flex;display:flex;
-  -webkit-box-align:center;-webkit-align-items:center;align-items:center;
-  -webkit-box-pack:center;-webkit-justify-content:center;justify-content:center}
-.wx-temp{font-size:8vh;font-weight:500;line-height:1}
-.wx-c{font-size:2.4vh;color:#9aa0a6;align-self:flex-start;margin-top:1vh;margin-left:.3vw}
-.wx-hilo{display:block;margin-left:1vw;font-size:2.6vh;line-height:1.25;white-space:nowrap}
-.wx-hilo span{display:block}
+.time .dot i.u{top:9%}
+.time .dot i.d{bottom:9%}
+
+/* ---- 底部：三栏 grid ---- */
+.wx{display:-webkit-box;display:-webkit-flex;display:flex;-webkit-box-align:flex-end;-webkit-align-items:flex-end;align-items:flex-end}
+.wx-l  {width:32%;text-align:left}
+.wx-mid{width:36%;text-align:center;position:relative}
+.wx-r  {width:32%;text-align:right}
+
+/* 左：图标 + 天气名 */
+.wx-l .box{display:-webkit-box;display:-webkit-flex;display:flex;-webkit-box-align:center;-webkit-align-items:center;align-items:center}
+.wx-icon{font-size:5vh;line-height:1;width:5.6vh;text-align:center;margin-right:.7vw}
+.wx-name{font-size:3.2vh;font-weight:600;line-height:1.15}
+.wx-sub {font-size:1.85vh;color:#9aa0a6;margin-top:.35vh}
+
+/* 中：大温度 + 高低温钉右侧 */
+.wx-mid .inner{display:inline-block;position:relative}
+.wx-temp{font-size:7.6vh;font-weight:400;line-height:1}
+.wx-c{font-size:2.3vh;color:#9aa0a6;vertical-align:baseline;margin-left:.2vw}
+.wx-hilo{position:absolute;left:100%;top:.2vh;margin-left:.9vw;text-align:left}
+.wx-hilo span{display:block;font-size:2.3vh;line-height:1.3;white-space:nowrap}
 .wx-hi .u{color:#e88f9a}.wx-lo .u{color:#7fb3e8}
-.wx-r{width:33%;display:-webkit-box;display:-webkit-flex;display:flex;
-  -webkit-box-orient:vertical;-webkit-flex-direction:column;flex-direction:column;
-  -webkit-box-align:end;-webkit-align-items:flex-end;align-items:flex-end;gap:.6vh;
-  font-size:2.6vh;white-space:nowrap}
-.wx-row{display:-webkit-box;display:-webkit-flex;display:flex;-webkit-box-align:center;-webkit-align-items:center;align-items:center}
-.i-water{color:#4aa3e8;margin:0 .3vw}.i-wind{color:#5aa469;margin:0 .3vw 0 .8vw}
-.i-man{color:#e08a3a;margin:0 .3vw}.i-sun{color:#9b6bd6;margin-left:1vw}
-.badge{font-size:1.6vh;margin-left:.2vw}
-.gear{position:fixed;top:1.2vh;right:1.2vw;font-size:1.6vh;color:#666;z-index:2}
-.err{color:#e88f9a;font-size:2vh}
-@media(max-aspect-ratio:1/1){.time{font-size:15vh}.wx-name{font-size:2.8vh}.wx-temp{font-size:6vh}.top-l .d{font-size:5vh}}
+
+/* 右：两行，图标与数字严格居中对齐 */
+.wx-r .lines{display:inline-block;text-align:right}
+.row{display:-webkit-box;display:-webkit-flex;display:flex;-webkit-box-align:center;-webkit-align-items:center;align-items:center;
+  -webkit-box-pack:end;-webkit-justify-content:flex-end;justify-content:flex-end;white-space:nowrap}
+.row+.row{margin-top:.7vh}
+.row .n{font-size:2.5vh;line-height:1}
+.row .ico{font-size:2.2vh;line-height:1;vertical-align:middle;margin:0 .3vw}
+.row .gap{display:inline-block;width:1.1vw}
+.badge{font-size:1.5vh;line-height:1;margin-left:.15vw;vertical-align:super}
+.src{font-size:1.4vh;color:#6b7075;margin-top:.4vh}
+.i-water{color:#4aa3e8}.i-wind{color:#5aa469}.i-man{color:#e08a3a}.i-sun{color:#9b6bd6}
+.gear{position:fixed;top:1.2vh;right:1.2vw;font-size:1.5vh;color:#5a5f63;z-index:2}
+.err{color:#e88f9a;font-size:1.8vh}
+@media(max-aspect-ratio:1/1){
+  .time{font-size:14vh}.wx-name{font-size:2.7vh}.wx-temp{font-size:5.6vh}
+  .top-l .d{font-size:5vh}.row .n{font-size:2vh}
+}
 </style>
 </head>
 <body>
 <div id="rain"></div>
 <div class="gear">⚙</div>
+
 <div class="wrap">
   <div class="top">
     <div class="top-l">
       <span class="d" id="calDay">6</span><span class="wk" id="calWk">星期日</span><span class="ym" id="calYm">2026年12月</span>
     </div>
     <div class="top-r">
-      <div class="ld" id="calLd">廿八</div>
+      <div class="ld" id="calLd">十八</div>
       <div class="ly" id="calLy">丙午(马)年十月</div>
     </div>
   </div>
-  <div class="clock"><div class="time" id="time">13<span class="dot"><i class="u"></i><i class="d"></i></span>34</div></div>
+
+  <div class="clock"><div class="time" id="time">13<span class="dot"><i class="u"></i><i class="d"></i></span>39</div></div>
+
   <div class="wx">
     <div class="wx-l">
-      <div class="wx-icon" id="wIcon">🌧</div>
-      <div><div class="wx-name" id="wName">小毛毛雨</div><div class="wx-sub" id="wSub">松江区 · 降水 13%</div></div>
+      <div class="box">
+        <span class="wx-icon" id="wIcon">🌧</span>
+        <span>
+          <span class="wx-name" id="wName">小毛毛雨</span>
+          <span class="wx-sub" id="wSub">松江区 · 降水 --%</span>
+        </span>
+      </div>
     </div>
     <div class="wx-mid">
-      <span class="wx-temp" id="wTemp">29</span><span class="wx-c">℃</span>
-      <span class="wx-hilo" id="wHiLo"><span class="wx-hi"><span class="u">℃</span> 29°</span><span class="wx-lo">18°</span></span>
+      <span class="inner">
+        <span class="wx-temp" id="wTemp">--</span><span class="wx-c">℃</span>
+        <span class="wx-hilo" id="wHiLo"><span class="wx-hi"><span class="u">℃</span> --°</span><span class="wx-lo">--°</span></span>
+      </span>
     </div>
     <div class="wx-r">
-      <div class="wx-row"><span id="wHum">58%</span><span class="i-water">💧</span><span id="wWind">14</span><span class="badge" id="wAqi">--</span><span class="i-wind">🍃</span></div>
-      <div class="wx-row"><span id="wFeel">30℃</span><span class="i-man">🧍</span><span id="wUv">4</span><span class="i-sun">☀</span></div>
+      <span class="lines">
+        <span class="row"><span class="n" id="wHum">--%</span><span class="ico i-water">💧</span><span class="gap"></span><span class="n" id="wWind">--</span><span class="badge" id="wAqi">--</span><span class="ico i-wind">🍃</span></span>
+        <span class="row"><span class="n" id="wFeel">--℃</span><span class="ico i-man">🧍</span><span class="gap"></span><span class="n" id="wUv">--</span><span class="ico i-sun">☀</span></span>
+        <span class="src" id="wSrc"></span>
+      </span>
     </div>
   </div>
 </div>
+
 <script>
 (function(){
+  /* ================== 配置区：填你自己的 ==================
+     QW_HOST：控制台 → 设置 → API Host，形如 xxxxxxxxxx.qweatherapi.com（不要带 https://）
+     QW_KEY ：控制台 → 项目 → 凭据设置 → 创建凭据（选 API KEY），形如 ABCD1234EFGH
+     留空则空气质量自动回落到 Open-Meteo 并在等级后标 *                       */
+  var QW_HOST='';
+  var QW_KEY ='';
+  /* ===================================================== */
+
   var $=function(id){return document.getElementById(id)};
+  var CITY='松江区', LAT=31.0322, LON=121.2238;
+  var AQI=null, AQI_CN=false;
+
   var GAN=['甲','乙','丙','丁','戊','己','庚','辛','壬','癸'];
   var ZHI=['子','丑','寅','卯','辰','巳','午','未','申','酉','戌','亥'];
   var ANIMALS=['鼠','牛','虎','兔','龙','蛇','马','羊','猴','鸡','狗','猪'];
   var MONS=['正','二','三','四','五','六','七','八','九','十','冬','腊'];
   var D1=['','初','十','廿','三'],D2=['','一','二','三','四','五','六','七','八','九','十'];
   var WEEK=['星期日','星期一','星期二','星期三','星期四','星期五','星期六'];
-  var CITY='松江区',LAT=31.0322,LON=121.2238;
-  var AQI=null;
 
   /* ===== 农历 1900-2100 ===== */
   var LUNAR_INFO=[
@@ -202,16 +247,24 @@ html,body{width:100%;height:100%;overflow:hidden;
   }
   setInterval(tick,1000); tick();
 
+  /* ===== 雨丝：数量随降水概率变化 ===== */
+  var rainN=20;
   function rain(){
     var box=$('rain'), h='', i;
-    for(i=0;i<60;i++){
+    for(i=0;i<rainN;i++){
       h+='<i style="left:'+(Math.random()*100)+'%;top:'+(Math.random()*100)+
          '%;animation-duration:'+(1.2+Math.random()*1.8)+'s;animation-delay:'+(Math.random()*2)+'s"></i>';
     }
     box.innerHTML=h;
   }
   rain();
+  function setRain(pop){
+    var n = pop>=80?70 : pop>=50?50 : pop>=30?34 : pop>0?20 : 0;
+    if(n===rainN){ return; }
+    rainN=n; rain();
+  }
 
+  /* ===== 天气文案 ===== */
   function wmo(c){
     if(c===0){ return ['晴朗','☀']; }
     if(c===1){ return ['大部晴朗','🌤']; }
@@ -231,6 +284,18 @@ html,body{width:100%;height:100%;overflow:hidden;
     if(c===95||c===96||c===99){ return ['雷阵雨','⛈']; }
     return ['未知','—'];
   }
+  /* 和风天气图标码（v7 常用 1xx）：100晴 101多云 102多云 103晴间多云 104阴
+     150-199 降水/雪 300-399 风 400-499 雾 500-599 沙尘 */
+  function qwIcon(code){
+    var c=parseInt(code,10);
+    if(c===100){ return ['晴朗','☀']; }
+    if(c===101||c===102||c===103||c===104){ return [ (c===104?'阴':'多云'), (c===104?'☁':'⛅') ]; }
+    if(c>=150&&c<=199){ return ['降水','🌧']; }
+    if(c>=300&&c<=399){ return ['有风','🍃']; }
+    if(c>=400&&c<=499){ return ['雾','🌫']; }
+    if(c>=500&&c<=599){ return ['沙尘','🌪']; }
+    return ['未知','—'];
+  }
   function uvTxt(v){
     if(v<=2){ return '低'; }
     if(v<=5){ return '中'; }
@@ -238,36 +303,88 @@ html,body{width:100%;height:100%;overflow:hidden;
     if(v<=10){ return '极高'; }
     return '很强';
   }
-  function aqiTxt(v){
+  /* 中国国标 GB 3095-2012 / HJ 633：0-50优 51-100良 101-150轻度 151-200中度 201-300重度 301+严重 */
+  function aqiCn(v){
     if(v===null||v===undefined){ return '<span style="color:#999">--</span>'; }
-    if(v<=50){  return '<span style="color:#5aa469">优</span>'; }
-    if(v<=100){ return '<span style="color:#c9a227">良</span>'; }
-    if(v<=150){ return '<span style="color:#e08a3a">轻度</span>'; }
-    if(v<=200){ return '<span style="color:#d9584f">中度</span>'; }
-    if(v<=300){ return '<span style="color:#8e5ea8">重度</span>'; }
-    return '<span style="color:#8b3a3a">严重</span>';
+    if(v<=50){  return '<span style="color:#00e400">优</span>'; }
+    if(v<=100){ return '<span style="color:#ffff00">良</span>'; }
+    if(v<=150){ return '<span style="color:#ff7e00">轻度</span>'; }
+    if(v<=200){ return '<span style="color:#ff0000">中度</span>'; }
+    if(v<=300){ return '<span style="color:#99004c">重度</span>'; }
+    return '<span style="color:#7e0023">严重</span>';
+  }
+  function paintAQI(){
+    $('wAqi').innerHTML = aqiCn(AQI) + (AQI_CN?'':'<span style="color:#777">*</span>');
+    $('wSrc').innerHTML = AQI_CN ? '空气质量：中国生态环境部标准（和风）'
+                                 : '空气质量：模式估算（非国标）';
   }
 
-  /* ===== 真实 AQI：Open-Meteo Air Quality API ===== */
-  function fetchAQI(){
-    var u='https://air-quality-api.open-meteo.com/v1/air-quality?latitude='+LAT+
-      '&longitude='+LON+'&current=us_aqi&timezone=Asia%2FShanghai';
+  /* ===== 和风：实时天气（国标数据源，带 Key 时优先用） ===== */
+  function fetchQWeather(){
+    if(!QW_HOST||!QW_KEY){ return false; }
+    var loc=LON.toFixed(2)+','+LAT.toFixed(2);
     var x=new XMLHttpRequest();
-    x.open('GET',u,true);
+    x.open('GET','https://'+QW_HOST+'/v7/weather/now?location='+loc+'&lang=zh-Hans',true);
+    x.setRequestHeader('X-QW-Api-Key',QW_KEY);
     x.onreadystatechange=function(){
       if(x.readyState!==4||x.status!==200){ return; }
       try{
         var j=JSON.parse(x.responseText);
-        if(j.current&&j.current.us_aqi!==null&&j.current.us_aqi!==undefined){
-          AQI=Math.round(j.current.us_aqi);
-          $('wAqi').innerHTML=aqiTxt(AQI);
+        if(!j.now){ return; }
+        var n=j.now, ic=qwIcon(n.icon);
+        $('wIcon').innerHTML=ic[1];
+        $('wName').innerHTML=(n.text||ic[0]);
+        $('wTemp').innerHTML=Math.round(parseFloat(n.temp,10));
+        $('wHum').innerHTML=n.humidity+'%';
+        $('wWind').innerHTML=n.windScale;
+        $('wFeel').innerHTML=n.feelsLike+'℃';
+        $('wSub').innerHTML=CITY+' · 降水 '+(n.precip||'0.0')+'mm';
+      }catch(e){}
+    };
+    x.send();
+
+    var y=new XMLHttpRequest();
+    y.open('GET','https://'+QW_HOST+'/v7/weather/3d?location='+loc+'&lang=zh-Hans',true);
+    y.setRequestHeader('X-QW-Api-Key',QW_KEY);
+    y.onreadystatechange=function(){
+      if(y.readyState!==4||y.status!==200){ return; }
+      try{
+        var j=JSON.parse(y.responseText);
+        if(!j.daily||!j.daily[0]){ return; }
+        var d=j.daily[0];
+        $('wHiLo').innerHTML=
+          '<span class="wx-hi"><span class="u">℃</span> '+Math.round(parseFloat(d.tempMax,10))+'°</span>'+
+          '<span class="wx-lo">'+Math.round(parseFloat(d.tempMin,10))+'°</span>';
+      }catch(e){}
+    };
+    y.send();
+    return true;
+  }
+
+  /* ===== 和风：实时空气质量，必须挑 cn-mee（国标）===== */
+  function fetchQWAQI(){
+    if(!QW_HOST||!QW_KEY){ return; }
+    var x=new XMLHttpRequest();
+    x.open('GET','https://'+QW_HOST+'/airquality/v1/current/'+LAT.toFixed(2)+'/'+LON.toFixed(2)+'?lang=zh-Hans',true);
+    x.setRequestHeader('X-QW-Api-Key',QW_KEY);
+    x.onreadystatechange=function(){
+      if(x.readyState!==4||x.status!==200){ return; }
+      try{
+        var j=JSON.parse(x.responseText), i, idx=(j.indexes||[]), hit=null;
+        for(i=0;i<idx.length;i++){
+          if(idx[i].code==='cn-mee'||idx[i].code==='cn-mee-1h'){ hit=idx[i]; break; }
+        }
+        if(!hit&&idx.length){ hit=idx[0]; AQI_CN=false; } else { AQI_CN=true; }
+        if(hit&&hit.aqi!==null&&hit.aqi!==undefined){
+          AQI=Math.round(hit.aqi); paintAQI();
         }
       }catch(e){}
     };
     x.send();
   }
 
-  function fetchWeather(){
+  /* ===== 回落：Open-Meteo（免 Key，AQI 为模式估算 us_aqi）===== */
+  function fetchOpenMeteo(){
     var url='https://api.open-meteo.com/v1/forecast?latitude='+LAT+
       '&longitude='+LON+
       '&current=temperature_2m,relative_humidity_2m,apparent_temperature,weather_code,wind_speed_10m'+
@@ -301,28 +418,55 @@ html,body{width:100%;height:100%;overflow:hidden;
         }else if(d.uv_index_max&&d.uv_index_max[0]!==null){
           uv=d.uv_index_max[0];
         }
+        setRain(pop);
         $('wIcon').innerHTML=w[1];
         $('wName').innerHTML=w[0];
         $('wSub').innerHTML=CITY+' · 降水 '+pop+'%';
         $('wTemp').innerHTML=Math.round(cur.temperature_2m);
-        $('wHiLo').innerHTML=
-          '<span class="wx-hi"><span class="u">℃</span> '+Math.round(d.temperature_2m_max[0])+'°</span>'+
-          '<span class="wx-lo">'+Math.round(d.temperature_2m_min[0])+'°</span>';
         $('wHum').innerHTML=cur.relative_humidity_2m+'%';
         $('wWind').innerHTML=Math.round(cur.wind_speed_10m);
-        $('wAqi').innerHTML=aqiTxt(AQI);
         $('wFeel').innerHTML=Math.round(cur.apparent_temperature)+'℃';
         $('wUv').innerHTML=Math.round(uv);
+        if(!QW_HOST){
+          $('wHiLo').innerHTML=
+            '<span class="wx-hi"><span class="u">℃</span> '+Math.round(d.temperature_2m_max[0])+'°</span>'+
+            '<span class="wx-lo">'+Math.round(d.temperature_2m_min[0])+'°</span>';
+        }
       }catch(e){
         $('wName').innerHTML='<span class="err">解析失败</span>';
       }
     };
     x.send();
   }
-  fetchWeather();
-  setInterval(fetchWeather,30 * 60 * 1000);
-  fetchAQI();
-  setInterval(fetchAQI,30 * 60 * 1000);
+  function fetchOMAQI(){
+    if(QW_HOST&&QW_KEY){ return; }
+    var u='https://air-quality-api.open-meteo.com/v1/air-quality?latitude='+LAT+
+      '&longitude='+LON+'&current=us_aqi&timezone=Asia%2FShanghai';
+    var x=new XMLHttpRequest();
+    x.open('GET',u,true);
+    x.onreadystatechange=function(){
+      if(x.readyState!==4||x.status!==200){ return; }
+      try{
+        var j=JSON.parse(x.responseText);
+        if(j.current&&j.current.us_aqi!==null&&j.current.us_aqi!==undefined){
+          AQI=Math.round(j.current.us_aqi); AQI_CN=false; paintAQI();
+        }
+      }catch(e){}
+    };
+    x.send();
+  }
+
+  /* ===== 启动 ===== */
+  var useQW = (QW_HOST&&QW_KEY);
+  if(useQW){
+    fetchQWeather(); fetchQWAQI();
+    setInterval(function(){ fetchQWeather(); fetchQWAQI(); },30 * 60 * 1000);
+    fetchOpenMeteo();
+    setInterval(fetchOpenMeteo,30 * 60 * 1000);
+  }else{
+    fetchOpenMeteo(); fetchOMAQI();
+    setInterval(function(){ fetchOpenMeteo(); fetchOMAQI(); },30 * 60 * 1000);
+  }
 })();
 </script>
 </body>
