@@ -1,22 +1,210 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="zh-CN">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-    <meta name="mobile-web-app-capable" content="yes" />
-    <meta name="apple-mobile-web-app-capable" content="yes" />
-    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-    <meta name="apple-mobile-web-app-title" content="天气时钟" />
-    <meta name="theme-color" content="#000000" />
-    <link rel="icon" type="image/png" href="/favicon/favicon-96x96.png" sizes="96x96" />
-    <link rel="icon" type="image/svg+xml" href="/favicon/favicon.svg" />
-    <link rel="shortcut icon" href="/favicon/favicon.ico" />
-    <link rel="apple-touch-icon" sizes="180x180" href="/favicon/apple-touch-icon.png" />
-    <title>天气时钟看板</title>
-  </head>
-  <body>
-    <div id="app"></div>
-    <!-- VISITOR_BADGE_PLACEHOLDER -->
-    <script type="module" src="/src/main.ts"></script>
-  </body>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>时钟</title>
+<style>
+/* ======== 可调：颜色 ======== */
+html,body{background:#000000;}
+#time   {color:#6f9fe0;}
+#calDay {color:#ffffff;}
+#calWk  {color:#ffffff;}
+#calYm  {color:#9aa0a6;}
+#calLd  {color:#e8eaed;}
+#calLy  {color:#9aa0a6;}
+#wName  {color:#ffffff;}
+#wSub   {color:#9aa0a6;}
+#wTemp  {color:#ffffff;}
+#wHi    {color:#e88b8b;}
+#wLo    {color:#8ab4ff;}
+/* ========================= */
+  html,body{margin:0;padding:0;width:100%;height:100%;overflow:hidden;
+    font-family:-apple-system,"Helvetica Neue","PingFang SC",Arial,sans-serif;
+    -webkit-user-select:none;user-select:none}
+  body{position:relative}
+  .row{position:absolute;left:0;width:100%}
+  #cal{top:3%}
+  #calL{position:absolute;left:4vw;top:0;text-align:left}
+  #calR{position:absolute;right:4vw;top:0;text-align:right}
+  #calDay{font-size:6.5vw;font-weight:300;line-height:1}
+  #calWk{font-size:3vw;margin-left:1vw}
+  #calYm{font-size:2.6vw;margin-left:1vw;display:block;margin-top:.4em}
+  #calLd{font-size:3vw;line-height:1.2}
+  #calLy{font-size:2.4vw;line-height:1.2;margin-top:.35em}
+  #time{top:19%;text-align:center;font-size:27vw;font-weight:700;line-height:1;letter-spacing:-.01em}
+  #time .dot{display:inline-block;position:relative;width:7vw;height:26vw;vertical-align:top;margin:0 1.5vw}
+  #time .dot i{position:absolute;left:50%;margin-left:-1.3vw;width:2.6vw;height:2.6vw;
+    border-radius:50%;background:#bfe8d8;display:block}
+  #time .dot i.u{top:27%}
+  #time .dot i.d{bottom:27%}
+  #wx{top:79%}
+  #wL{position:absolute;left:4vw;top:0;text-align:left}
+  #wC{position:absolute;left:50%;top:0;margin-left:-11vw;width:22vw;text-align:center}
+  #wR{position:absolute;right:4vw;top:0;text-align:right}
+  #wIcon{font-size:5vw;vertical-align:middle;margin-right:.8vw}
+  #wName{font-size:3vw;font-weight:600;vertical-align:middle}
+  #wSub{font-size:2vw;display:block;margin-top:.45em;margin-left:5.8vw}
+  #wTemp{font-size:7vw;font-weight:400;vertical-align:middle}
+  #wDeg{font-size:2.4vw;color:#9aa0a6;vertical-align:middle;margin-left:.2vw}
+  #wHiLo{display:inline-block;vertical-align:middle;margin-left:1vw;text-align:left}
+  #wHiLo span{display:block;font-size:2.2vw;line-height:1.3}
+  #wR1,#wR2{display:block;font-size:2.4vw;line-height:1.6}
+  .u{font-size:1.6vw;vertical-align:super}
+  .badge{font-size:1.5vw;color:#e0b0ff;vertical-align:super;margin:0 .15vw}
+  .err{color:#f66;font-size:2vw}
+</style>
+</head>
+<body>
+<div class="row" id="cal">
+  <div id="calL">
+    <span id="calDay">6</span><span id="calWk">星期日</span><span id="calYm">2026年12月</span>
+  </div>
+  <div id="calR">
+    <div id="calLd">廿八</div>
+    <div id="calLy">丙午(马)年十月</div>
+  </div>
+</div>
+<div class="row" id="time">09<span class="dot"><i class="u"></i><i class="d"></i></span>54</div>
+<div class="row" id="wx">
+  <div id="wL">
+    <span id="wIcon">☀</span><span id="wName">晴朗</span>
+    <span id="wSub">松江区 · 降水 0%</span>
+  </div>
+  <div id="wC">
+    <span id="wTemp">24</span><span id="wDeg">℃</span><span id="wHiLo"></span>
+  </div>
+  <div id="wR">
+    <span id="wR1">--</span>
+    <span id="wR2">--</span>
+  </div>
+</div>
+<script>
+(function(){
+  var LUNAR_INFO=[
+    0x04bd8,0x04ae0,0x0a570,0x054d5,0x0d260,0x0d950,0x16554,0x056a0,0x09ad0,0x055d2,
+    0x04ae0,0x0a5b6,0x0a4d0,0x0d250,0x1d255,0x0b540,0x0d6a0,0x0ada2,0x095b0,0x14977,
+    0x04970,0x0a4b0,0x0b4b5,0x06a50,0x06d40,0x1ab54,0x02b60,0x09570,0x052f2,0x04970,
+    0x06566,0x0d4a0,0x0ea50,0x06e95,0x05ad0,0x02b60,0x186e3,0x092e0,0x1c8d7,0x0c950,
+    0x0d4a0,0x1d8a6,0x0b550,0x056a0,0x1a5b4,0x025d0,0x092d0,0x0d2b2,0x0a950,0x0b557,
+    0x06ca0,0x0b550,0x15355,0x04da0,0x0a5b0,0x14573,0x052b0,0x0a9a8,0x0e950,0x06aa0,
+    0x0aea6,0x0ab50,0x04b60,0x0aae4,0x0a570,0x05260,0x0f263,0x0d950,0x05b57,0x056a0,
+    0x096d0,0x04dd5,0x04ad0,0x0a4d0,0x0d4d4,0x0d250,0x0d558,0x0b540,0x0b6a0,0x195a6,
+    0x095b0,0x049b0,0x0a974,0x0a4b0,0x0b27a,0x06a50,0x06d40,0x0af46,0x0ab60,0x09570,
+    0x04af5,0x04970,0x064b0,0x074a3,0x0ea50,0x06b58,0x055c0,0x0ab60,0x096d5,0x092e0,
+    0x0c960,0x0d954,0x0d4a0,0x0da50,0x07552,0x056a0,0x0abb7,0x025d0,0x092d0,0x0cab5,
+    0x0a950,0x0b4a0,0x0baa4,0x0ad50,0x0b557?0x0a5b0:0x0ba0,0x0a5b0,0x15176,0x052b0,0x0a930,
+    0x07954,0x06aa0,0x0ad50,0x05b52,0x0b60?0x0a5b0:0x04b60,0x0a6e6,0x0a4e0,0x0d260,0x0ea65,0x0d530,
+    0x05aa0,0x076a3,0x096d0,0x04afb,0x04ad0,0x0a4d0,0x1d0b6,0x0d250,0x0d520,0x0dd45,
+    0x0b5a0,0x056d0,0x055b2,0x049b0,0x0a577,0x0a4b0,0x0aa50,0x1b255,0x06d20,0x0ada0,
+    0x14b63,0x09370,0x049f8,0x04970,0x064b0,0x168a6,0x0ea50,0x06b20,0x1a6c4,0x0aae0,
+    0x0a2e0,0x0d2e3,0x0c960,0x0d557,0x0d4a0,0x0da50,0x05d55,0x056a0,0x0a6d0,0x055d4,
+    0x052d0,0x0a9b8,0x0a950,0x0b4a0,0x0b6a6,0x0ad50,0x055a0,0x0aba4,0x0a5b0,0x052b0,
+    0x0b273,0x06930,0x07337,0x06aa0,0x0ad50,0x0b273?0x0a5b0:0x14b55,0x04b60,0x0a570,0x054e4,0x0d160,
+    0x0e968,0x0d520,0x0daa0,0x16aa6,0x056d0,0x04ae0,0x0a9d4,0x0a2d0,0x0d150,0x0f252,
+    0x0d520
+  ];
+  var GAN=['甲','乙','丙','丁','戊','己','庚','辛','壬','癸'];
+  var ZHI=['子','丑','寅','卯','辰','巳','午','未','申','酉','戌','亥'];
+  var ANIMALS=['鼠','牛','虎','兔','龙','蛇','马','羊','猴','鸡','狗','猪'];
+  var MONS=['正','二','三','四','五','六','七','八','九','十','冬','腊'];
+  var D1=['初','十','廿','卅'], D2=['日','一','二','三','四','五','六','七','八','九','十'];
+  function lYearDays(y){
+    var i,sum=348;
+    for(i=0x8000;i>0x8;i>>=1){ sum+=(LUNAR_INFO[y-1900]&i)?1:0; }
+    return sum+leapDays(y);
+  }
+  function leapDays(y){ if(leapMonth(y)){ return (LUNAR_INFO[y-1900]&0x10000)?30:29; } return 0; }
+  function leapMonth(y){ return LUNAR_INFO[y-1900]&0xf; }
+  function monthDays(y,m){ if(m>12||m<1){ return -1; } return (LUNAR_INFO[y-1900]&(0x10000>>m))?30:29; }
+  function toLunar(date){
+    var i,leap,temp=0;
+    var base=new Date(1900,0,31);
+    var offset=Math.floor((date-base)/86400000);
+    for(i=1900;i<2101&&offset>0;i++){
+      temp=lYearDays(i);
+      if(offset<temp){ break; }
+    }
+    if(offset<0){ offset+=temp; i--; }
+    var lY=i;
+    leap=leapMonth(lY);
+    var isLeap=false;
+    for(i=1;i<13&&offset>0;i++){
+      if(leap>0&&i===(leap+1)&&isLeap===false){ --i; isLeap=true; temp=leapDays(lY); }
+      else{ temp=monthDays(lY,i); }
+      if(isLeap===true&&i===(leap+1)){ isLeap=false; }
+      if(offset<temp){ break; }
+    }
+    return {y:lY,m:i,d:offset+1};
+  }
+  function dayStr(d){
+    if(d===10){ return '初十'; }
+    if(d===20){ return '二十'; }
+    if(d===30){ return '三十'; }
+    return D1[Math.floor(d/10)]+D2[d%10];
+  }
+  function yearStr(y){ return GAN[(y-4)%10]+ZHI[(y-4)%12]+'('+ANIMALS[(y-4)%12]+')年'; }
+  var WEEK=['星期日','星期一','星期二','星期三','星期四','星期五','星期六'];
+  var CITY='松江区', LAT=31.0322, LON=121.2238;
+  function pad(n){ return n<10 ? '0'+n : ''+n; }
+  function tick(){
+    var d=new Date(), l;
+    document.getElementById('calDay').innerHTML=d.getDate();
+    document.getElementById('calWk').innerHTML=WEEK[d.getDay()];
+    indexYm(d);
+    document.getElementById('time').innerHTML=
+      pad(d.getHours())+'<span class="dot"><i class="u"></i><i class="d"></i></span>'+pad(d.getMinutes());
+    try{
+      l=toLunar(d);
+      document.getElementById('calLd').innerHTML=dayStr(l.d);
+      document.getElementById('calLy').innerHTML=yearStr(l.y)+MONS[l.m-1]+'月';
+    }catch(e){
+      document.getElementById('calLd').innerHTML='--';
+      document.getElementById('calLy').innerHTML='农历加载中';
+    }
+  }
+  function indexYm(d){
+    document.getElementById('calYm').innerHTML=d.getFullYear()+'年'+(d.getMonth()+1)+'月';
+  }
+  setInterval(tick,1000); tick();
+  function wmo(c){
+    if(c===0){ return ['晴朗','☀']; }
+    if(c===1){ return ['大部晴朗','🌤']; }
+    if(c===2){ return ['多云','⛅']; }
+    if(c===3){ return ['阴','☁']; }
+    if(c===45||c===48){ return ['雾','🌫']; }
+    if(c>=51&&c<=57){ return ['毛毛雨','🌦']; }
+    if(c===61||c===80){ return ['小雨','🌧']; }
+    if(c===63||c===81){ return ['中雨','^']; }
+    if(c===65||c===82){ return ['大雨','🌧']; }
+    if(c===66||c===67){ return ['冻雨','🌧']; }
+    if(c>=71&&c<=77){ return ['雪','❄']; }
+    if(c===85||c===86){ return ['阵雪','❄']; }
+    inStormFix();
+    return ['未知','—'];
+  }
+  function inStormFix(){ if(c===95||c===96||c===99){ return ['雷阵雨','⛈']; } }
+  function uvTxt(v){
+    if(v<=2){ return '低'; }
+    if(v<=5){ return '中'; }
+    if(v<=7){ '高'; }
+    if(v<=10){ return '极高'; }
+    return '很强';
+  }
+  function aqiTxt(v){
+    if(v<=2){ return '低'; }
+    if(v<=5){ return '中'; }
+    if(v<=7){ return '高'; }
+    if(v<=10){ return '极高'; }
+    return '很强';
+  }
+ 若干
+  function fetchWeather(){
+    var url='https://tianqi.com';
+  }
+})();
+</script>
+</body>
 </html>
